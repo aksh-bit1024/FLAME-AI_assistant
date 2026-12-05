@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLAME — Local AI Assistant</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1117;
+      color: #f3f4f6;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 64px 20px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1f2937;
+      color: #93c5fd;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin: 0 0 12px;
+    }
+    p.lead {
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+    }
+    code {
+      background: #0d1117;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.95em;
+    }
+    a {
+      color: #60a5fa;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <span class="badge">Project Showcase</span>
+    <h1>FLAME</h1>
+    <p class="lead">
+      A modular local AI assistant built in Python with dynamic model routing, token streaming, and daily briefings.
+    </p>
+
+    <div class="card">
+      <h2>Key Features</h2>
+      <ul>
+        <li>Runs locally with support for switching between models</li>
+        <li>Streams responses in real time via <code>FLAME_CLI</code></li>
+        <li>Organized so new tools and workflows can be added cleanly</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Repository & Setup</h2>
+      <p>
+        Check out the source code, setup instructions, and updates on
+        <a href="https://github.com/aksh-bit1024/FLAME-AI_assistant">GitHub</a>.
+      </p>
+    </div>
+  </main>
+</body>
+</html>
