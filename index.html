@@ -4,87 +4,461 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FLAME — Local AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #070d12;
+      --surface: #0d161f;
+      --surface-2: #12202c;
+      --border: #1e3242;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.22);
+      --flame: #fb923c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f1117;
-      color: #f3f4f6;
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 75% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(251, 146, 60, 0.08), transparent 40%),
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      color: var(--text);
       line-height: 1.6;
+      overflow-x: hidden;
     }
+
     .container {
-      max-width: 780px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 64px 20px;
+      padding: 0 24px;
     }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #1f2937;
-      color: #93c5fd;
-      font-size: 0.85rem;
+
+    /* Navbar */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0;
+    }
+
+    .logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: 0.14em;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--flame);
+      border-radius: 2px;
+      box-shadow: 0 0 12px var(--flame);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .btn-github {
+      background: var(--accent);
+      color: #041019 !important;
+      font-weight: 600 !important;
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .btn-github:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 36px;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
       margin-bottom: 16px;
     }
+
     h1 {
-      font-size: 2.5rem;
-      margin: 0 0 12px;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      max-width: 720px;
+      margin-bottom: 20px;
     }
-    p.lead {
-      font-size: 1.15rem;
-      color: #cbd5e1;
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 620px;
       margin-bottom: 32px;
     }
-    .card {
-      background: #161b22;
-      border: 1px solid #30363d;
+
+    /* Terminal Install Box */
+    .terminal-wrap {
+      max-width: 680px;
+      margin-bottom: 40px;
+    }
+
+    .os-tabs {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+    }
+
+    .os-tab {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 2px;
+      border-bottom: 2px solid transparent;
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .os-tab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    .terminal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .cmd-text {
+      color: #cbd5e1;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .cmd-prompt { color: var(--accent); margin-right: 8px; }
+
+    .copy-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    /* Interactive Canvas Banner */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      background: linear-gradient(180deg, rgba(13, 22, 31, 0.6), rgba(7, 13, 18, 0.95));
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 16px;
+      overflow: hidden;
+      margin-bottom: 72px;
     }
-    .card h2 {
-      margin: 0 0 8px;
-      font-size: 1.2rem;
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
-    code {
-      background: #0d1117;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 0.95em;
+
+    .stage-hint {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      pointer-events: none;
     }
-    a {
-      color: #60a5fa;
-      text-decoration: none;
+
+    /* Feature Grid */
+    .section-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 12px;
     }
-    a:hover {
-      text-decoration: underline;
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 80px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .card-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--flame);
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links a:not(.btn-github) { display: none; }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <span class="badge">Project Showcase</span>
-    <h1>FLAME</h1>
-    <p class="lead">
-      A modular local AI assistant built in Python with dynamic model routing, token streaming, and daily briefings.
-    </p>
+  <div class="container">
+    <nav>
+      <a href="#" class="logo"><span class="logo-dot"></span>FLAME</a>
+      <div class="nav-links">
+        <a href="#architecture">How it works</a>
+        <a href="#models">Models</a>
+        <a href="#setup">Setup</a>
+        <a href="https://github.com/aksh-bit1024/FLAME-AI_assistant" class="btn-github" target="_blank">GitHub</a>
+      </div>
+    </nav>
 
-    <div class="card">
-      <h2>Key Features</h2>
-      <ul>
-        <li>Runs locally with support for switching between models</li>
-        <li>Streams responses in real time via <code>FLAME_CLI</code></li>
-        <li>Organized so new tools and workflows can be added cleanly</li>
-      </ul>
-    </div>
-
-    <div class="card">
-      <h2>Repository & Setup</h2>
-      <p>
-        Check out the source code, setup instructions, and updates on
-        <a href="https://github.com/aksh-bit1024/FLAME-AI_assistant">GitHub</a>.
+    <section class="hero">
+      <div class="eyebrow">MODULAR LOCAL AI ASSISTANT</div>
+      <h1>Your machine becomes a personal AI engine.</h1>
+      <p class="hero-sub">
+        FLAME is a modular Python AI assistant designed to run locally on your hardware—combining dynamic model routing, real-time token streaming, and automated daily briefings with zero cloud lock-in.
       </p>
-    </div>
-  </main>
+
+      <div class="terminal-wrap" id="setup">
+        <div class="os-tabs">
+          <button class="os-tab active" data-cmd="git clone https://github.com/aksh-bit1024/FLAME-AI_assistant.git && cd FLAME-AI_assistant">Windows (PowerShell)</button>
+          <button class="os-tab" data-cmd="git clone https://github.com/aksh-bit1024/FLAME-AI_assistant.git && cd FLAME-AI_assistant && python3 -m FLAME_CLI">Linux / WSL2</button>
+        </div>
+        <div class="terminal-box">
+          <div class="cmd-text"><span class="cmd-prompt">$</span><span id="cmd-output">git clone https://github.com/aksh-bit1024/FLAME-AI_assistant.git && cd FLAME-AI_assistant</span></div>
+          <button class="copy-btn" id="copy-btn">copy</button>
+        </div>
+      </div>
+
+      <!-- Interactive Routing Visualization -->
+      <div class="stage" id="stage">
+        <canvas id="netCanvas"></canvas>
+        <div class="stage-hint">click anywhere to dispatch a prompt</div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="section-title">Core Capabilities</div>
+      <div class="grid" id="models">
+        <div class="card">
+          <div class="card-tag">01 // ROUTING</div>
+          <h3>Dynamic Model Routing</h3>
+          <p>Automatically routes lightweight queries to fast local models and heavier reasoning tasks to larger instruction models.</p>
+        </div>
+        <div class="card">
+          <div class="card-tag">02 // STREAMING</div>
+          <h3>Real-Time Token Streaming</h3>
+          <p>Low-latency CLI output in <code>FLAME_CLI</code> so responses appear token-by-token as they are generated locally.</p>
+        </div>
+        <div class="card">
+          <div class="card-tag">03 // WORKFLOWS</div>
+          <h3>Modular Daily Briefings</h3>
+          <p>Extensible Python architecture built to plug in morning briefings, local tools, and custom automation scripts.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>FLAME — Built by Akshath Anoop Babu</span>
+      <span>Hosted on GitHub Pages</span>
+    </footer>
+  </div>
+
+  <script>
+    // OS Tab Switcher + Copy Button
+    const tabs = document.querySelectorAll('.os-tab');
+    const cmdOutput = document.getElementById('cmd-output');
+    const copyBtn = document.getElementById('copy-btn');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        cmdOutput.textContent = tab.dataset.cmd;
+      });
+    });
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(cmdOutput.textContent);
+      copyBtn.textContent = 'copied!';
+      setTimeout(() => copyBtn.textContent = 'copy', 1500);
+    });
+
+    // Interactive Node Routing Animation
+    const canvas = document.getElementById('netCanvas');
+    const ctx = canvas.getContext('2d');
+    let pulses = [];
+
+    function resize() {
+      canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+      canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const nodes = [
+      { x: 0.16, y: 0.50, label: 'FLAME_CLI', sub: 'User Prompt', color: '#fb923c' },
+      { x: 0.48, y: 0.50, label: 'Router', sub: 'Task Classifier', color: '#38bdf8' },
+      { x: 0.82, y: 0.28, label: 'Qwen 7B / Fast', sub: '68 tok/s', color: '#4ade80' },
+      { x: 0.82, y: 0.72, label: 'DeepSeek / 14B', sub: 'Reasoning', color: '#a78bfa' }
+    ];
+
+    function spawnPulse() {
+      const target = Math.random() > 0.45 ? 2 : 3;
+      pulses.push({ progress: 0, target });
+    }
+    setInterval(spawnPulse, 1400);
+    canvas.addEventListener('click', spawnPulse);
+
+    function draw() {
+      const w = canvas.offsetWidth;
+      const h = canvas.offsetHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const pts = nodes.map(n => ({ ...n, px: n.x * w, py: n.y * h }));
+
+      // Draw connections
+      const edges = [[0, 1], [1, 2], [1, 3]];
+      ctx.strokeStyle = '#1e3242';
+      ctx.lineWidth = 2;
+      edges.forEach(([a, b]) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[a].px, pts[a].py);
+        ctx.lineTo(pts[b].px, pts[b].py);
+        ctx.stroke();
+      });
+
+      // Animate packets
+      pulses.forEach(p => {
+        p.progress += 0.015;
+        let x, y;
+        if (p.progress < 0.5) {
+          const t = p.progress * 2;
+          x = pts[0].px + (pts[1].px - pts[0].px) * t;
+          y = pts[0].py + (pts[1].py - pts[0].py) * t;
+        } else {
+          const t = (p.progress - 0.5) * 2;
+          const dest = pts[p.target];
+          x = pts[1].px + (dest.px - pts[1].px) * t;
+          y = pts[1].py + (dest.py - pts[1].py) * t;
+        }
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      pulses = pulses.filter(p => p.progress < 1);
+
+      // Draw nodes
+      pts.forEach(n => {
+        ctx.fillStyle = '#0d161f';
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(n.px - 68, n.py - 26, 136, 52, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(n.label, n.px, n.py - 3);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.fillText(n.sub, n.px, n.py + 14);
+      });
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
 </body>
 </html>
